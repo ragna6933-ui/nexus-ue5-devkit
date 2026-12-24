@@ -1,93 +1,85 @@
 # NEXUS UE5 DevKit
 
-**An open-source, local-first toolkit for inspecting Unreal Engine projects, diagnosing build logs, and producing actionable project reports.**
+**A free, local-first command-line toolkit for inspecting Unreal Engine projects and diagnosing build logs.**
 
-> Status: early development. The current release is a Python CLI foundation; it does not modify Unreal projects or claim to replace UnrealBuildTool.
+> Early development: v0.1.0. Independent community software; not an official Epic Games product. It does not replace UnrealBuildTool or guarantee a fix for every diagnostic.
 
 ## Features
 
-- Discover and validate `.uproject` files.
-- Summarize project modules, plugins, engine association, and source layout.
-- Scan Unreal build logs for errors, warnings, fatal errors, and common actionable patterns.
-- Generate deterministic JSON and Markdown reports.
-- Run locally; no API key, telemetry, or network connection is required.
-- Safe by default: analysis is read-only.
+- Reads `.uproject` descriptors and summarizes modules, plugins, engine association, and common folders.
+- Checks basic project structure and reports possible issues.
+- Scans Unreal Engine and native compiler logs for recognizable errors, warnings, and fatal errors.
+- Suggests conservative next checks for common plugin, module, linker, C++ type, and memory errors.
+- Produces JSON or Markdown reports.
+- Runs locally without an API key, telemetry, or network access.
 
 ## Requirements
 
 - Python 3.10+
 - Windows, Linux, or macOS
-- Unreal Engine installation is not required for log and project-file analysis.
+- Unreal Engine need not be installed to inspect a descriptor or saved log.
 
-## Quick start
+## Install (Windows PowerShell)
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\\Scripts\\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
-nexus-ue5 analyze-project path/to/Game.uproject --format markdown
-nexus-ue5 analyze-log path/to/Build.log --format markdown
 ```
 
-Or run without installing the package:
+On macOS/Linux activate with `source .venv/bin/activate` instead.
 
-```bash
-python -m nexus_ue5_devkit.cli --help
+## Usage
+
+```powershell
+# Inspect a project
+nexus-ue5 analyze-project "C:\Path\To\MyGame.uproject"
+
+# Save a JSON report
+nexus-ue5 analyze-project "C:\Path\To\MyGame.uproject" --format json --output project-report.json
+
+# Analyze an Unreal build log
+nexus-ue5 analyze-log "C:\Path\To\Build.log"
+
+# Save a Markdown report
+nexus-ue5 analyze-log "C:\Path\To\Build.log" --format markdown --output build-report.md
+
+# Validate basic structure
+nexus-ue5 validate-project "C:\Path\To\MyGame.uproject"
 ```
 
-## Commands
+Run without installing the console command: `python -m nexus_ue5_devkit.cli --help`.
 
-### Inspect a project
+## Exit codes
 
-```bash
-nexus-ue5 analyze-project ./MyGame/MyGame.uproject --format json --output project-report.json
-```
+- `0`: command completed without detected errors (or validation passed)
+- `1`: validation findings or build errors/fatal errors detected
+- `2`: invalid input, unreadable file, or command error
 
-### Diagnose a build log
+## Safety and limitations
 
-```bash
-nexus-ue5 analyze-log ./Saved/Logs/MyGame.log --format markdown --output build-report.md
-```
-
-### Validate a project descriptor
-
-```bash
-nexus-ue5 validate-project ./MyGame/MyGame.uproject
-```
-
-Exit codes: `0` success, `1` analysis/validation findings, `2` usage or input error.
-
-## What it checks
-
-The project analyzer reads the JSON descriptor and inspects source/config/content directories. The log analyzer recognizes common Unreal/Clang/MSVC diagnostic patterns and groups repeated messages. Diagnostics are heuristics: always verify suggested fixes against your engine version and full build context.
+NEXUS currently performs read-only analysis. It does not edit project files, invoke UnrealBuildTool, compile a game, or send files to an AI service. Log matching is heuristic; review full compiler output and verify suggestions against your engine/compiler versions. Never publish proprietary source, private logs, credentials, or API keys.
 
 ## Development
 
-```bash
+```powershell
 python -m pip install -e ".[dev]"
 pytest
-ruff check .
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
-- [x] Read-only project descriptor inspection
+- [x] `.uproject` descriptor inspection and basic validation
 - [x] Build-log diagnostic extraction
 - [x] JSON and Markdown reports
-- [x] Unit tests and CI workflow
-- [ ] MSBuild/UnrealBuildTool log fixtures from multiple UE versions
-- [ ] Optional editor integration (no project mutation by default)
-- [ ] Plugin and module dependency graph
-- [ ] Exportable HTML report
-
-## Contributing
-
-Issues and pull requests are welcome. Please include a minimal anonymized log excerpt, Unreal Engine version, operating system, and reproduction steps when reporting a diagnostic bug. Never upload proprietary source code, credentials, or unredacted private build logs.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+- [x] Unit tests and CI matrix
+- [ ] More real-world anonymized UE 5.x log fixtures
+- [ ] Module/plugin dependency graph
+- [ ] Optional Unreal Editor integration
+- [ ] HTML report output
 
 ## License
 
